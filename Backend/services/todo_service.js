@@ -20,6 +20,16 @@ class todoService {
             throw error;
         }
     }
+
+    static async deleteTodoById(todoId) {
+        try {
+            console.log("Deleting todo with ID:", todoId);
+            return await Todo.findByIdAndDelete(todoId);
+        } catch (error) {
+            console.error("Error deleting todo:", error);
+            throw error;
+        }
+    }
 }
 
 module.exports = todoService;

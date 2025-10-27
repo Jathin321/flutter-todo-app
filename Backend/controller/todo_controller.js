@@ -20,3 +20,13 @@ exports.getUserTodoList = async (req, res, next) => {
         next(error);
     }
 };
+
+exports.deleteTodo = async (req, res, next) => {
+    try {
+        const { todoId } = req.body;
+        await todoService.deleteTodoById(todoId);
+        res.json({ success: true, message: "Todo deleted successfully" });
+    } catch (error) {
+        next(error);
+    }
+};  
