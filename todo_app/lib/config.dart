@@ -3,4 +3,4 @@ final registration = url + "register";
 final login = url + 'login';
 final addtodo = url + 'createtodo';
 final getToDoList = url + 'getusertodolist';
-final deleteTodo = url + 'deleteTodo';
+final deleteTodo = url + 'deletetodo';

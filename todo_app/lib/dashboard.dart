@@ -37,7 +37,7 @@ class _DashboardState extends State<Dashboard> {
       var regBody = {
         "userId":userId,
         "title":_todoTitle.text,
-        "desc":_todoDesc.text
+        "description":_todoDesc.text
       };
 
       var response = await http.post(Uri.parse(addtodo),
@@ -84,7 +84,7 @@ class _DashboardState extends State<Dashboard> {
 
   void deleteItem(id) async{
     var regBody = {
-      "id":id
+      "todoId":id
     };
 
     var response = await http.post(Uri.parse(deleteTodo),
@@ -93,7 +93,7 @@ class _DashboardState extends State<Dashboard> {
     );
 
     var jsonResponse = jsonDecode(response.body);
-    if(jsonResponse['status']){
+    if(jsonResponse['success']){
       getTodoList(userId);
     }
 
@@ -116,7 +116,6 @@ class _DashboardState extends State<Dashboard> {
                 Text('ToDo with NodeJS + Mongodb',style: TextStyle(fontSize: 30.0,fontWeight: FontWeight.w700),),
                 SizedBox(height: 8.0),
                 Text('5 Task',style: TextStyle(fontSize: 20),),
-
               ],
             ),
           ),
@@ -131,11 +130,23 @@ class _DashboardState extends State<Dashboard> {
                 child: items == null ? null : ListView.builder(
                     itemCount: items!.length,
                     itemBuilder: (context,int index){
+                      // capture id early to avoid index issues after removal
+                      final todo = items![index];
+                      final todoId = todo['_id'];
+
                       return Slidable(
-                        key: const ValueKey(0),
+                        // use a unique key per item (avoid same key for all)
+                        key: ValueKey(todoId),
                         endActionPane: ActionPane(
                           motion: const ScrollMotion(),
-                          dismissible: DismissiblePane(onDismissed: () {}),
+                          // when dismissed via swipe, immediately remove from local list
+                          dismissible: DismissiblePane(onDismissed: () {
+                            setState(() {
+                              items!.removeWhere((element) => element['_id'] == todoId);
+                            });
+                            // continue to remove on server (fire-and-forget)
+                            deleteItem(todoId);
+                          }),
                           children: [
                             SlidableAction(
                               backgroundColor: Color(0xFFFE4A49),
@@ -143,8 +154,12 @@ class _DashboardState extends State<Dashboard> {
                               icon: Icons.delete,
                               label: 'Delete',
                               onPressed: (BuildContext context) {
-                                print('${items![index]['_id']}');
-                                deleteItem('${items![index]['_id']}');
+                                // remove immediately from UI
+                                setState(() {
+                                  items!.removeWhere((element) => element['_id'] == todoId);
+                                });
+                                // call backend to delete
+                                deleteItem(todoId);
                               },
                             ),
                           ],
@@ -153,8 +168,8 @@ class _DashboardState extends State<Dashboard> {
                           borderOnForeground: false,
                           child: ListTile(
                             leading: Icon(Icons.task),
-                            title: Text('${items![index]['title']}'),
-                            subtitle: Text('${items![index]['description']}'),
+                            title: Text('${todo['title']}'),
+                            subtitle: Text('${todo['description']}'),
                             trailing: Icon(Icons.arrow_back),
                           ),
                         ),
