@@ -1,0 +1,52 @@
+# Root .gitignore for the Full Stack Flutter Todo App
+
+# === OS ===
+.DS_Store
+Thumbs.db
+
+# === IDEs / Editors ===
+.vscode/
+.idea/
+*.iml
+
+# === Node ===
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Environment files
+.env
+.env.*
+
+# === Build / output ===
+dist/
+build/
+
+# === Flutter / Dart ===
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+pubspec.lock
+flutter_export_environment.sh
+
+# iOS / macOS
+ios/Pods/
+ios/Runner.xcworkspace/
+ios/Flutter/Flutter.framework
+ios/Flutter/Flutter.podspec
+Generated.xcconfig
+
+# Android
+android/.gradle/
+.gradle/
+local.properties
+
+# Logs
+logs/
+*.log
+
+# Misc
+.DS_Store
